@@ -1,0 +1,22 @@
+# Java / Maven
+target/
+*.class
+*.log
+logs/
+.run/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Editors and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local configuration
+.env
+.env.local

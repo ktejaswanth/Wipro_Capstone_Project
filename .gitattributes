@@ -1,0 +1,5 @@
+* text=auto
+*.java text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.ps1 text eol=crlf
