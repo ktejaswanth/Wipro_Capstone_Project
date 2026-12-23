@@ -34,6 +34,8 @@
         <module>supplier-service</module>
         <module>warehouse-service</module>
         <module>inventory-service</module>
+        <module>purchase-order-service</module>
+        <module>notification-service</module>
     </modules>
 
     <dependencyManagement>

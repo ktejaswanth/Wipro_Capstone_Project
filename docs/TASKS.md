@@ -5,7 +5,7 @@
 - [x] Auth service and user service
 - [x] Product, supplier and warehouse services
 - [x] Inventory service
-- [ ] Purchase order and notification services
+- [x] Purchase order and notification services
 - [ ] Frontend design system and authentication
 - [ ] Frontend module screens
 - [ ] End to end testing and demo data

@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: purchase-order-service
+  config:
+    import: classpath:common.yml
+
+server:
+  port: 8107
+
+app:
+  database: stockpilot_purchasing
