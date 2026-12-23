@@ -1,4 +1,4 @@
-import { LayoutDashboard, Package, Tags, Truck, type LucideIcon } from 'lucide-react';
+import { BellRing, History, LayoutDashboard, Layers, Package, Tags, Truck, Warehouse, type LucideIcon } from 'lucide-react';
 import type { Role } from '../../lib/types';
 
 export interface NavItem {
@@ -12,6 +12,15 @@ export const navigation: { heading: string; items: NavItem[] }[] = [
   {
     heading: 'Overview',
     items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard }],
+  },
+  {
+    heading: 'Warehouse',
+    items: [
+      { to: '/inventory', label: 'Stock', icon: Layers },
+      { to: '/movements', label: 'Stock ledger', icon: History },
+      { to: '/alerts', label: 'Low stock', icon: BellRing },
+      { to: '/warehouses', label: 'Warehouses', icon: Warehouse },
+    ],
   },
   {
     heading: 'Catalogue',

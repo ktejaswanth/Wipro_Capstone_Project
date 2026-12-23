@@ -11,6 +11,10 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const ProductsPage = lazy(() => import('./pages/ProductsPage'));
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
 const SuppliersPage = lazy(() => import('./pages/SuppliersPage'));
+const InventoryPage = lazy(() => import('./pages/InventoryPage'));
+const MovementsPage = lazy(() => import('./pages/MovementsPage'));
+const AlertsPage = lazy(() => import('./pages/AlertsPage'));
+const WarehousesPage = lazy(() => import('./pages/WarehousesPage'));
 
 export default function App() {
   return (
@@ -24,6 +28,10 @@ export default function App() {
             <Route path="products" element={<ProductsPage />} />
             <Route path="categories" element={<CategoriesPage />} />
             <Route path="suppliers" element={<SuppliersPage />} />
+            <Route path="inventory" element={<InventoryPage />} />
+            <Route path="movements" element={<MovementsPage />} />
+            <Route path="alerts" element={<AlertsPage />} />
+            <Route path="warehouses" element={<WarehousesPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

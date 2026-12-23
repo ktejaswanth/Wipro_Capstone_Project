@@ -26,7 +26,7 @@ export function Table<T>({ columns, rows, rowKey, onRowClick }: {
             {columns.map((column, index) => (
               <th
                 key={index}
-                className={cn('whitespace-nowrap px-4 py-3 text-left text-xs font-semibold text-muted',
+                className={cn('whitespace-nowrap px-3 py-3 text-left text-xs font-semibold text-muted',
                   column.align && alignment[column.align], column.className)}
               >
                 {column.header}
@@ -44,7 +44,7 @@ export function Table<T>({ columns, rows, rowKey, onRowClick }: {
               {columns.map((column, index) => (
                 <td
                   key={index}
-                  className={cn('px-4 py-3 align-middle', column.align && alignment[column.align],
+                  className={cn('px-3 py-3 align-middle', column.align && alignment[column.align],
                     column.align === 'right' && 'tabular-nums', column.className)}
                 >
                   {column.cell(row)}

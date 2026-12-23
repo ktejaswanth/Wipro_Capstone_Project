@@ -180,14 +180,15 @@ export default function ProductsPage() {
         </span>
       ),
     },
-    { header: 'Cost', align: 'right', cell: (p) => formatPrice(p.costPrice) },
+    { header: 'Cost', align: 'right', className: 'hidden lg:table-cell', cell: (p) => formatPrice(p.costPrice) },
     { header: 'Price', align: 'right', cell: (p) => formatPrice(p.sellingPrice) },
     {
       header: 'Margin',
+      className: 'hidden xl:table-cell',
       align: 'right',
       cell: (p) => (p.sellingPrice ? `${Math.round(((p.sellingPrice - p.costPrice) / p.sellingPrice) * 100)}%` : '—'),
     },
-    { header: 'Reorder at', align: 'right', cell: (p) => `${formatNumber(p.reorderLevel)} ${p.unit}` },
+    { header: 'Reorder at', align: 'right', className: 'whitespace-nowrap', cell: (p) => `${formatNumber(p.reorderLevel)} ${p.unit}` },
     { header: 'Status', cell: (p) => <Badge tone={p.active ? 'good' : 'neutral'}>{p.active ? 'Active' : 'Archived'}</Badge> },
   ];
   if (canEdit) {

@@ -7,7 +7,7 @@ export const controlClass =
 
 export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn(controlClass, 'w-auto pr-8', className)} {...props}>
+    <select className={cn(controlClass, 'w-auto! pr-8', className)} {...props}>
       {children}
     </select>
   );
