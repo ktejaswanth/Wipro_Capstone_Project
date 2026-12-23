@@ -8,6 +8,9 @@ import RegisterPage from './pages/RegisterPage';
 
 // Screens behind the login are loaded on demand.
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const ProductsPage = lazy(() => import('./pages/ProductsPage'));
+const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
+const SuppliersPage = lazy(() => import('./pages/SuppliersPage'));
 
 export default function App() {
   return (
@@ -18,6 +21,9 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
             <Route index element={<DashboardPage />} />
+            <Route path="products" element={<ProductsPage />} />
+            <Route path="categories" element={<CategoriesPage />} />
+            <Route path="suppliers" element={<SuppliersPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

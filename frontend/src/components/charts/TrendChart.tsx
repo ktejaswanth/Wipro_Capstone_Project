@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Table as TableIcon, LineChart } from 'lucide-react';
 import { formatNumber } from '../../lib/format';
 import type { TrendPoint } from '../../lib/types';
@@ -47,20 +47,19 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
       ) : (
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+            <BarChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -12 }} barGap={2}>
               <CartesianGrid vertical={false} stroke="var(--grid)" />
               <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={28}
                 tick={{ fill: 'var(--muted)', fontSize: 11 }} />
               <YAxis tickLine={false} axisLine={false} tick={{ fill: 'var(--muted)', fontSize: 11 }} width={52} />
-              <Tooltip content={({ active, payload, label }) => (
+              <Tooltip cursor={{ fill: 'var(--surface-2)' }} content={({ active, payload, label }) => (
                 <ChartTooltip active={active} payload={payload} label={label} format={formatNumber} />
               )} />
               {series.map((item) => (
-                <Area key={item.key} dataKey={item.key} name={item.name} type="monotone" stroke={item.color}
-                  strokeWidth={2} fill={item.color} fillOpacity={0.08}
-                  activeDot={{ r: 4, stroke: 'var(--surface)', strokeWidth: 2 }} />
+                <Bar key={item.key} dataKey={item.key} name={item.name} fill={item.color} radius={[4, 4, 0, 0]}
+                  maxBarSize={14} />
               ))}
-            </AreaChart>
+            </BarChart>
           </ResponsiveContainer>
         </div>
       )}

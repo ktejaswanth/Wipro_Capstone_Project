@@ -50,7 +50,7 @@ export default function DashboardPage() {
         <StatCard label="Stock value at cost" icon={IndianRupee} value={show(stats?.stockValue, formatCompactMoney)}
           hint={`${show(stats?.stockedProducts)} products in stock`} />
         <StatCard label="Units on hand" icon={Boxes} tone="info" value={show(stats?.totalUnits)}
-          hint={`${show(stats?.outOfStock)} products out of stock`} />
+          hint={`${show(stats?.outOfStock)} ${stats?.outOfStock === 1 ? 'product' : 'products'} out of stock`} />
         <StatCard label="Active low stock alerts" icon={BellRing} tone={stats?.openAlerts ? 'warn' : 'good'}
           value={show(stats?.openAlerts)} hint="Raised at the reorder level" />
         <StatCard label="Shipped in the last 30 days" icon={ArrowUpFromLine} tone="good"
