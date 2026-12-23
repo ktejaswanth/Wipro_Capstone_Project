@@ -6,7 +6,7 @@
 - [x] Product, supplier and warehouse services
 - [x] Inventory service
 - [x] Purchase order and notification services
-- [ ] Frontend design system and authentication
+- [x] Frontend design system and authentication
 - [ ] Frontend module screens
 - [ ] End to end testing and demo data
 - [ ] Documentation and run scripts
