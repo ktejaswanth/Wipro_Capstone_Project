@@ -138,7 +138,7 @@ server:
 eureka:
   client:
     service-url:
-      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+      defaultZone: ${EUREKA_URL:http://localhost:${DISCOVERY_PORT:8761}/eureka}
     registry-fetch-interval-seconds: 5
   instance:
     prefer-ip-address: true
