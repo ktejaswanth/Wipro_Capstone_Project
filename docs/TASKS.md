@@ -4,7 +4,7 @@
 - [x] Discovery server and API gateway
 - [x] Auth service and user service
 - [x] Product, supplier and warehouse services
-- [ ] Inventory service
+- [x] Inventory service
 - [ ] Purchase order and notification services
 - [ ] Frontend design system and authentication
 - [ ] Frontend module screens

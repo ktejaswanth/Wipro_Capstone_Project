@@ -33,6 +33,7 @@
         <module>product-service</module>
         <module>supplier-service</module>
         <module>warehouse-service</module>
+        <module>inventory-service</module>
     </modules>
 
     <dependencyManagement>
