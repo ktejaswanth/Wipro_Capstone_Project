@@ -1,7 +1,7 @@
 # Build progress
 
 - [x] Project skeleton and shared library
-- [ ] Discovery server and API gateway
+- [x] Discovery server and API gateway
 - [ ] Auth service and user service
 - [ ] Product, supplier and warehouse services
 - [ ] Inventory service

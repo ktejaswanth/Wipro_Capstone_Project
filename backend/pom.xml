@@ -26,6 +26,8 @@
 
     <modules>
         <module>common-lib</module>
+        <module>discovery-server</module>
+        <module>api-gateway</module>
     </modules>
 
     <dependencyManagement>

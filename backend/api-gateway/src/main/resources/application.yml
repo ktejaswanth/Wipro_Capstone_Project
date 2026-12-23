@@ -1,0 +1,191 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Server sent events stay open, so they bypass the circuit breaker.
+            - id: notification-stream
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/notifications/stream
+            - id: auth
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: auth
+                    fallbackUri: forward:/fallback
+            - id: users
+              uri: lb://user-service
+              predicates:
+                - Path=/api/users/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: users
+                    fallbackUri: forward:/fallback
+            - id: products
+              uri: lb://product-service
+              predicates:
+                - Path=/api/products/**,/api/categories/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: products
+                    fallbackUri: forward:/fallback
+            - id: suppliers
+              uri: lb://supplier-service
+              predicates:
+                - Path=/api/suppliers/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: suppliers
+                    fallbackUri: forward:/fallback
+            - id: warehouses
+              uri: lb://warehouse-service
+              predicates:
+                - Path=/api/warehouses/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: warehouses
+                    fallbackUri: forward:/fallback
+            - id: inventory
+              uri: lb://inventory-service
+              predicates:
+                - Path=/api/inventory/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: inventory
+                    fallbackUri: forward:/fallback
+            - id: purchase-orders
+              uri: lb://purchase-order-service
+              predicates:
+                - Path=/api/purchase-orders/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: purchase-orders
+                    fallbackUri: forward:/fallback
+            - id: notifications
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/notifications/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: notifications
+                    fallbackUri: forward:/fallback
+            - id: docs-auth
+              uri: lb://auth-service
+              predicates:
+                - Path=/docs/auth/v3/api-docs
+              filters:
+                - StripPrefix=2
+            - id: docs-user
+              uri: lb://user-service
+              predicates:
+                - Path=/docs/user/v3/api-docs
+              filters:
+                - StripPrefix=2
+            - id: docs-product
+              uri: lb://product-service
+              predicates:
+                - Path=/docs/product/v3/api-docs
+              filters:
+                - StripPrefix=2
+            - id: docs-supplier
+              uri: lb://supplier-service
+              predicates:
+                - Path=/docs/supplier/v3/api-docs
+              filters:
+                - StripPrefix=2
+            - id: docs-warehouse
+              uri: lb://warehouse-service
+              predicates:
+                - Path=/docs/warehouse/v3/api-docs
+              filters:
+                - StripPrefix=2
+            - id: docs-inventory
+              uri: lb://inventory-service
+              predicates:
+                - Path=/docs/inventory/v3/api-docs
+              filters:
+                - StripPrefix=2
+            - id: docs-purchase-order
+              uri: lb://purchase-order-service
+              predicates:
+                - Path=/docs/purchase-order/v3/api-docs
+              filters:
+                - StripPrefix=2
+            - id: docs-notification
+              uri: lb://notification-service
+              predicates:
+                - Path=/docs/notification/v3/api-docs
+              filters:
+                - StripPrefix=2
+
+server:
+  port: ${GATEWAY_PORT:8090}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    ip-address: ${EUREKA_IP:127.0.0.1}
+    lease-renewal-interval-in-seconds: 10
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 20s
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: auth-service
+        url: /docs/auth/v3/api-docs
+      - name: user-service
+        url: /docs/user/v3/api-docs
+      - name: product-service
+        url: /docs/product/v3/api-docs
+      - name: supplier-service
+        url: /docs/supplier/v3/api-docs
+      - name: warehouse-service
+        url: /docs/warehouse/v3/api-docs
+      - name: inventory-service
+        url: /docs/inventory/v3/api-docs
+      - name: purchase-order-service
+        url: /docs/purchase-order/v3/api-docs
+      - name: notification-service
+        url: /docs/notification/v3/api-docs
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:stockpilot-local-development-secret-change-before-deploying}
+  rate-limit:
+    login-per-minute: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
