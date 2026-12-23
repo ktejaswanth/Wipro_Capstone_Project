@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BellRing, Check, ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '../components/ui/Badge';
-import { Button } from '../components/ui/Button';
+import { Button, IconButton } from '../components/ui/Button';
 import { Card, PageHeader } from '../components/ui/Card';
 import { DataState, EmptyState } from '../components/ui/DataState';
 import { Toolbar } from '../components/ui/Input';
@@ -100,7 +100,7 @@ export default function AlertsPage() {
                   ),
                 },
                 { header: 'Suggested', align: 'right', cell: (a) => formatNumber(a.suggestedQuantity) },
-                { header: 'Raised', className: 'hidden lg:table-cell', cell: (a) => formatDateTime(a.createdAt) },
+                { header: 'Raised', className: 'hidden whitespace-nowrap 2xl:table-cell', cell: (a) => formatDateTime(a.createdAt) },
                 {
                   header: 'Status',
                   cell: (a) => (
@@ -116,7 +116,7 @@ export default function AlertsPage() {
                   cell: (a) => a.status !== 'RESOLVED' && (
                     <div className="flex justify-end gap-1">
                       {a.status === 'OPEN' && (
-                        <Button variant="ghost" size="sm" icon={Check} onClick={() => acknowledge.mutate(a.id)}>Acknowledge</Button>
+                        <IconButton label={`Acknowledge ${a.productName}`} icon={Check} onClick={() => acknowledge.mutate(a.id)} />
                       )}
                       <Button variant="secondary" size="sm" icon={ShoppingCart} onClick={() => reorder([a])}>Order</Button>
                     </div>
