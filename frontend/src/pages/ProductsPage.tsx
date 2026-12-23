@@ -131,7 +131,7 @@ export default function ProductsPage() {
       });
     },
     onSuccess: ({ created, skipped }) => {
-      toast.success(`${created} products imported`, {
+      toast.success(`${created} ${created === 1 ? 'product' : 'products'} imported`, {
         description: skipped.length ? `Already present: ${skipped.join(', ')}` : undefined,
       });
       void queryClient.invalidateQueries();

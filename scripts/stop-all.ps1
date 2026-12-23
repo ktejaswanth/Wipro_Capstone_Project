@@ -16,7 +16,7 @@ foreach ($service in $services) {
 Remove-Item (Join-Path $root ".run\pids.txt") -ErrorAction SilentlyContinue
 
 if ($services.Count) {
-    Write-Host "Stopped $($services.Count) service process(es)."
+    Write-Host "Services stopped."
 } else {
     Write-Host "Nothing to stop."
 }

@@ -117,7 +117,8 @@ export default function ProfilePage() {
                 onSubmit={(values) => api('/api/users/me', { method: 'PUT', body: values })}
                 onSaved={() => {
                   toast.success('Details saved');
-                  void queryClient.invalidateQueries({ queryKey: ['profile'] });
+                  // The team list shows these details too, so refresh everything cached.
+                  void queryClient.invalidateQueries();
                 }} />
             )}
           </DataState>
