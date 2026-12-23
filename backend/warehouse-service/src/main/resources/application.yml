@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: warehouse-service
+  config:
+    import: classpath:common.yml
+
+server:
+  port: 8105
+
+app:
+  database: stockpilot_warehouses

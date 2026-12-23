@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: product-service
+  config:
+    import: classpath:common.yml
+
+server:
+  port: 8103
+
+app:
+  database: stockpilot_products

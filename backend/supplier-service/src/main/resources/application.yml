@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: supplier-service
+  config:
+    import: classpath:common.yml
+
+server:
+  port: 8104
+
+app:
+  database: stockpilot_suppliers
