@@ -8,5 +8,5 @@
 - [x] Purchase order and notification services
 - [x] Frontend design system and authentication
 - [x] Frontend module screens
-- [ ] End to end testing and demo data
-- [ ] Documentation and run scripts
+- [x] End to end testing and demo data
+- [x] Documentation and run scripts
