@@ -4,18 +4,17 @@ import { UserPlus } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { Button } from '../components/ui/Button';
 import { FieldControl } from '../components/ui/FormModal';
-import { validate, type Field, type Values } from '../components/ui/form';
+import { passwordRule, validate, type Field, type Values } from '../components/ui/form';
 import { ApiError } from '../lib/api';
 import { AuthLayout } from './AuthLayout';
 
-const passwordRule = /^(?=.*[A-Za-z])(?=.*\d).{8,64}$/;
 
 const fields: Field[] = [
   { name: 'fullName', label: 'Full name', required: true, maxLength: 100, full: true },
   { name: 'email', label: 'Work email', type: 'email', required: true, full: true },
   {
     name: 'password', label: 'Password', type: 'password', required: true, full: true,
-    pattern: passwordRule, patternMessage: 'Use at least 8 characters with a letter and a number',
+    ...passwordRule,
     hint: 'At least 8 characters with a letter and a number',
   },
   { name: 'confirm', label: 'Confirm password', type: 'password', required: true, full: true },

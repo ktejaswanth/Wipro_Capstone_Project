@@ -1,5 +1,6 @@
 import {
-  BellRing, History, LayoutDashboard, Layers, Package, ShoppingCart, Tags, Truck, Warehouse, type LucideIcon,
+  Bell, BellRing, ChartColumn, History, LayoutDashboard, Layers, Package, ShoppingCart, Tags, Truck, Users, Warehouse,
+  type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '../../lib/types';
 
@@ -13,7 +14,11 @@ export interface NavItem {
 export const navigation: { heading: string; items: NavItem[] }[] = [
   {
     heading: 'Overview',
-    items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard }],
+    items: [
+      { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+      { to: '/reports', label: 'Reports', icon: ChartColumn, roles: ['ADMIN', 'MANAGER'] },
+      { to: '/notifications', label: 'Notifications', icon: Bell },
+    ],
   },
   {
     heading: 'Warehouse',
@@ -35,5 +40,9 @@ export const navigation: { heading: string; items: NavItem[] }[] = [
       { to: '/categories', label: 'Categories', icon: Tags },
       { to: '/suppliers', label: 'Suppliers', icon: Truck },
     ],
+  },
+  {
+    heading: 'People',
+    items: [{ to: '/users', label: 'Team', icon: Users, roles: ['ADMIN', 'MANAGER'] }],
   },
 ];

@@ -17,6 +17,12 @@ export interface Field {
 
 export type Values = Record<string, string>;
 
+/** The same password rule the server enforces. */
+export const passwordRule = {
+  pattern: /^(?=.*[A-Za-z])(?=.*\d).{8,64}$/,
+  patternMessage: 'Use 8 to 64 characters with a letter and a number',
+};
+
 /** Client side checks mirror the server's rules so most mistakes never leave the browser. */
 export function validate(fields: Field[], values: Values): Record<string, string> {
   const errors: Record<string, string> = {};

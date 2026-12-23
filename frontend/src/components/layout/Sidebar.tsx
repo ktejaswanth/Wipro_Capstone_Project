@@ -19,12 +19,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col bg-[#10121c] text-white">
       <Logo className="px-5 py-5" />
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-6" aria-label="Main">
-        {navigation.map((group) => (
+        {navigation
+          .map((group) => ({ ...group, items: group.items.filter((item) => !item.roles || hasRole(...item.roles)) }))
+          .filter((group) => group.items.length > 0)
+          .map((group) => (
           <div key={group.heading}>
             <p className="px-3 pb-1.5 text-[11px] font-bold text-white/35">{group.heading}</p>
-            {group.items
-              .filter((item) => !item.roles || hasRole(...item.roles))
-              .map(({ to, label, icon: Icon }) => (
+            {group.items.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -45,7 +46,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 </NavLink>
               ))}
           </div>
-        ))}
+          ))}
       </nav>
     </div>
   );

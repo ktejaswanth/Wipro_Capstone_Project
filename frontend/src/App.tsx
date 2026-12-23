@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { RequireAuth } from './auth/guards';
+import { RequireAuth, RequireRole } from './auth/guards';
 import { AppShell } from './components/layout/AppShell';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -18,6 +18,10 @@ const WarehousesPage = lazy(() => import('./pages/WarehousesPage'));
 const PurchaseOrdersPage = lazy(() => import('./pages/PurchaseOrdersPage'));
 const NewPurchaseOrderPage = lazy(() => import('./pages/NewPurchaseOrderPage'));
 const PurchaseOrderDetailPage = lazy(() => import('./pages/PurchaseOrderDetailPage'));
+const ReportsPage = lazy(() => import('./pages/ReportsPage'));
+const UsersPage = lazy(() => import('./pages/UsersPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 
 export default function App() {
   return (
@@ -38,6 +42,12 @@ export default function App() {
             <Route path="purchase-orders" element={<PurchaseOrdersPage />} />
             <Route path="purchase-orders/new" element={<NewPurchaseOrderPage />} />
             <Route path="purchase-orders/:id" element={<PurchaseOrderDetailPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route element={<RequireRole roles={['ADMIN', 'MANAGER']} />}>
+              <Route path="reports" element={<ReportsPage />} />
+              <Route path="users" element={<UsersPage />} />
+            </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

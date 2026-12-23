@@ -7,6 +7,6 @@
 - [x] Inventory service
 - [x] Purchase order and notification services
 - [x] Frontend design system and authentication
-- [ ] Frontend module screens
+- [x] Frontend module screens
 - [ ] End to end testing and demo data
 - [ ] Documentation and run scripts

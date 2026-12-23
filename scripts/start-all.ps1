@@ -73,21 +73,20 @@ $env:DB_PORT = "$DbPort"
 $env:DISCOVERY_PORT = "$DiscoveryPort"
 $env:GATEWAY_PORT = "$GatewayPort"
 
-$processIds = @()
 foreach ($entry in $services.GetEnumerator()) {
     $name = $entry.Key
     $jar = Join-Path $backend "$name\target\$name.jar"
-    $process = Start-Process java -PassThru -WindowStyle Hidden `
+    Start-Process java -WindowStyle Hidden `
         -ArgumentList "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-Xms32m", "-Xmx200m", "-jar", "`"$jar`"" `
         -RedirectStandardOutput (Join-Path $runDir "$name.log") `
         -RedirectStandardError (Join-Path $runDir "$name.err.log")
-    $processIds += $process.Id
-    $processIds | Set-Content (Join-Path $runDir "pids.txt")
     # The others register with discovery, so it has to be listening first.
     if ($name -eq "discovery-server") { Wait-Port $name $entry.Value }
 }
 
-foreach ($entry in $services.GetEnumerator()) { Wait-Port $entry.Key $entry.Value 180 }
+foreach ($entry in $services.GetEnumerator()) {
+    if ($entry.Key -ne "discovery-server") { Wait-Port $entry.Key $entry.Value 180 }
+}
 
 Write-Host ""
 Write-Host "All services are running."

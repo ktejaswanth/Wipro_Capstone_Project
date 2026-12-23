@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, CheckCheck } from 'lucide-react';
 import { api } from '../../lib/api';
@@ -112,6 +112,10 @@ export function NotificationBell() {
               {(items) => <NotificationList items={items.slice(0, 15)} onOpen={openItem} />}
             </DataState>
           </div>
+          <Link to="/notifications" onClick={() => setOpen(false)}
+            className="block border-t border-line py-2.5 text-center text-xs font-bold text-brand hover:bg-surface-2">
+            View all notifications
+          </Link>
         </div>
       )}
     </div>
