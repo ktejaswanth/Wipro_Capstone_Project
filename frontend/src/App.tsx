@@ -15,6 +15,9 @@ const InventoryPage = lazy(() => import('./pages/InventoryPage'));
 const MovementsPage = lazy(() => import('./pages/MovementsPage'));
 const AlertsPage = lazy(() => import('./pages/AlertsPage'));
 const WarehousesPage = lazy(() => import('./pages/WarehousesPage'));
+const PurchaseOrdersPage = lazy(() => import('./pages/PurchaseOrdersPage'));
+const NewPurchaseOrderPage = lazy(() => import('./pages/NewPurchaseOrderPage'));
+const PurchaseOrderDetailPage = lazy(() => import('./pages/PurchaseOrderDetailPage'));
 
 export default function App() {
   return (
@@ -32,6 +35,9 @@ export default function App() {
             <Route path="movements" element={<MovementsPage />} />
             <Route path="alerts" element={<AlertsPage />} />
             <Route path="warehouses" element={<WarehousesPage />} />
+            <Route path="purchase-orders" element={<PurchaseOrdersPage />} />
+            <Route path="purchase-orders/new" element={<NewPurchaseOrderPage />} />
+            <Route path="purchase-orders/:id" element={<PurchaseOrderDetailPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

@@ -38,8 +38,8 @@ export function AppShell() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
+    <div className="min-h-screen lg:pl-64 print:pl-0">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block print:hidden">
         <Sidebar />
       </aside>
       {menuOpen && (
@@ -51,7 +51,7 @@ export function AppShell() {
         </div>
       )}
 
-      <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-bg/85 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-20 flex print:hidden h-16 items-center gap-2 border-b border-line bg-bg/85 px-4 backdrop-blur sm:px-6">
         <IconButton label="Open menu" icon={Menu} className="lg:hidden" onClick={() => setMenuOpen(true)} />
         <button
           type="button"
