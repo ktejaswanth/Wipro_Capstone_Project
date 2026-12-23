@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: auth-service
+  config:
+    import: classpath:common.yml
+
+server:
+  port: 8101
+
+app:
+  database: stockpilot_auth
+  security:
+    public-paths: /api/auth/register,/api/auth/login,/api/auth/refresh,/api/auth/logout
+  refresh-token-days: 7
+  seed:
+    demo-users: ${SEED_DEMO_USERS:true}
+    demo-password: ${DEMO_PASSWORD:Password@123}

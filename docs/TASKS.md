@@ -2,7 +2,7 @@
 
 - [x] Project skeleton and shared library
 - [x] Discovery server and API gateway
-- [ ] Auth service and user service
+- [x] Auth service and user service
 - [ ] Product, supplier and warehouse services
 - [ ] Inventory service
 - [ ] Purchase order and notification services
