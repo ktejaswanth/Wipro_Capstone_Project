@@ -11,6 +11,7 @@ warehouse operations, built with **React** and **Spring Boot microservices**.
 
 | Area | What you can do |
 |------|-----------------|
+| Welcome | Landing page with an animated warehouse, animated logo on sign-in, and an in-app guide |
 | Sign in | JWT access tokens with rotating refresh tokens, account lockout, login rate limiting |
 | Catalogue | Products and categories, barcode and SKU search, CSV import and export |
 | Suppliers | Supplier records with delivery scorecard (orders delivered, on-time rate, value) |
@@ -18,6 +19,8 @@ warehouse operations, built with **React** and **Spring Boot microservices**.
 | Stock | Inward, outward, transfer between warehouses, adjustments, full movement ledger |
 | Purchasing | Draft → approval → sent → partial or full receipt, with history and printing |
 | Alerts | Automatic low stock alerts with suggested order quantity and one-click ordering |
+| Scan desk | Receive or dispatch by scanning a barcode or typing a SKU |
+| Reorder planner | Days of cover and order-by dates from real usage, demand what-if, one-click orders |
 | Reports | Valuation, stock movement trend, ABC analysis, idle stock, CSV export |
 | Notifications | Live in-app notifications over server-sent events |
 | Interface | Responsive layout, light and dark themes, `Ctrl + K` search, role-based screens |
@@ -137,7 +140,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>. If you changed the gateway port, set `$env:GATEWAY_URL` to its address
+Open <http://localhost:5173>. You land on the public home page; sign in to reach the dashboard. If you changed the gateway port, set `$env:GATEWAY_URL` to its address
 before `npm run dev`.
 
 ### Demo accounts
@@ -162,7 +165,7 @@ deploying anywhere.
 | Add and edit products, categories, suppliers | ✔ | ✔ | |
 | Approve, reject, send and cancel purchase orders | ✔ | ✔¹ | |
 | Edit warehouses and zones | ✔ | ✔ | |
-| Reports screen and staff directory | ✔ | ✔ | |
+| Reports, reorder planner and staff directory | ✔ | ✔ | |
 | Create warehouses, delete suppliers | ✔ | | |
 | Manage accounts and roles | ✔ | | |
 
@@ -180,7 +183,7 @@ With the backend running, Swagger UI for all services is at
 | `/api/products`, `/api/categories` | Catalogue |
 | `/api/suppliers` | Suppliers |
 | `/api/warehouses` | Warehouses and zones |
-| `/api/inventory` | Stock, movements, alerts, reports |
+| `/api/inventory` | Stock, movements, alerts, reports and demand forecast |
 | `/api/purchase-orders` | Purchase order workflow |
 | `/api/notifications` | Notifications and live stream |
 
