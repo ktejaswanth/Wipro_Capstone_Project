@@ -8,6 +8,7 @@ import com.stockpilot.inventory.domain.StockMovement;
 import com.stockpilot.inventory.dto.ReportDtos.AbcRow;
 import com.stockpilot.inventory.dto.ReportDtos.CategoryValue;
 import com.stockpilot.inventory.dto.ReportDtos.DeadStockRow;
+import com.stockpilot.inventory.dto.ReportDtos.ForecastRow;
 import com.stockpilot.inventory.dto.ReportDtos.Summary;
 import com.stockpilot.inventory.dto.ReportDtos.TrendPoint;
 import com.stockpilot.inventory.dto.ReportDtos.Valuation;
@@ -16,6 +17,7 @@ import com.stockpilot.inventory.repository.LowStockAlertRepository;
 import com.stockpilot.inventory.repository.ProductSnapshotRepository;
 import com.stockpilot.inventory.repository.StockItemRepository;
 import com.stockpilot.inventory.repository.StockMovementRepository;
+import com.stockpilot.inventory.repository.StockMovementRepository.FirstMovement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -152,6 +154,39 @@ public class ReportService {
                             value(product, e.getValue()));
                 })
                 .sorted(Comparator.comparing(DeadStockRow::value).reversed())
+                .toList();
+    }
+
+    /**
+     * Average daily consumption per active product over the last {@code days}. A product with a shorter
+     * history is averaged over the days it has existed, but never fewer than seven, so that a single
+     * busy day is not read as a trend.
+     */
+    public List<ForecastRow> forecast(int days) {
+        int window = Math.min(Math.max(days, 7), 120);
+        Map<Long, Long> onHand = stock.findAll().stream().collect(
+                Collectors.groupingBy(StockItem::getProductId, Collectors.summingLong(StockItem::getQuantity)));
+        Map<Long, Long> used = movements.findByCreatedAtAfter(daysAgo(window)).stream()
+                .filter(m -> m.getType() == MovementType.OUTWARD)
+                .collect(Collectors.groupingBy(StockMovement::getProductId,
+                        Collectors.summingLong(m -> -m.getQuantity())));
+        Map<Long, Instant> firstSeen = movements.firstMovements().stream()
+                .collect(Collectors.toMap(FirstMovement::getProductId, FirstMovement::getFirstAt));
+        Instant now = Instant.now();
+
+        return products.findAll().stream()
+                .filter(ProductSnapshot::isActive)
+                .map(product -> {
+                    Long id = product.getProductId();
+                    long consumed = used.getOrDefault(id, 0L);
+                    long age = firstSeen.containsKey(id) ? Duration.between(firstSeen.get(id), now).toDays() : 0;
+                    int observed = (int) Math.min(Math.max(age, 7), window);
+                    return new ForecastRow(id, product.getSku(), product.getName(), categoryOf(product),
+                            product.getSupplierId(), onHand.getOrDefault(id, 0L), consumed, observed,
+                            Math.round(consumed * 100.0 / observed) / 100.0,
+                            product.getReorderLevel(), product.getReorderQuantity(), product.getCostPrice());
+                })
+                .sorted(Comparator.comparing(ForecastRow::productName))
                 .toList();
     }
 

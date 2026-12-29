@@ -31,4 +31,10 @@ public final class ReportDtos {
 
     public record DeadStockRow(Long productId, String sku, String productName, long quantity, BigDecimal value) {
     }
+
+    /** How fast a product is being used. The planner turns this into days of cover and order dates. */
+    public record ForecastRow(Long productId, String sku, String productName, String categoryName, Long supplierId,
+                              long onHand, long unitsUsed, int observedDays, double dailyUsage,
+                              int reorderLevel, int reorderQuantity, BigDecimal costPrice) {
+    }
 }

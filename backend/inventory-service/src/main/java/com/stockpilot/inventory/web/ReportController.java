@@ -2,6 +2,7 @@ package com.stockpilot.inventory.web;
 
 import com.stockpilot.inventory.dto.ReportDtos.AbcRow;
 import com.stockpilot.inventory.dto.ReportDtos.DeadStockRow;
+import com.stockpilot.inventory.dto.ReportDtos.ForecastRow;
 import com.stockpilot.inventory.dto.ReportDtos.Summary;
 import com.stockpilot.inventory.dto.ReportDtos.TrendPoint;
 import com.stockpilot.inventory.dto.ReportDtos.Valuation;
@@ -41,6 +42,12 @@ public class ReportController {
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public List<AbcRow> abc() {
         return reports.abcAnalysis();
+    }
+
+    @GetMapping("/forecast")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public List<ForecastRow> forecast(@RequestParam(defaultValue = "30") int days) {
+        return reports.forecast(days);
     }
 
     @GetMapping("/dead-stock")
