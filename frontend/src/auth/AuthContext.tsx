@@ -11,6 +11,9 @@ interface AuthValue {
   hasRole: (...roles: Role[]) => boolean;
 }
 
+/** Set on sign-in so the app shell plays the welcome animation once. */
+export const WELCOME_KEY = 'stockpilot.welcome';
+
 const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -38,12 +41,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user: session?.user ?? null,
       async login(email, password) {
-        sessionStore.set(await api<Session>('/api/auth/login', { method: 'POST', body: { email, password } }));
+        const next = await api<Session>('/api/auth/login', { method: 'POST', body: { email, password } });
+        sessionStorage.setItem(WELCOME_KEY, 'yes');
+        sessionStore.set(next);
       },
       async register(fullName, email, password) {
-        sessionStore.set(
-          await api<Session>('/api/auth/register', { method: 'POST', body: { fullName, email, password } }),
-        );
+        const next = await api<Session>('/api/auth/register', { method: 'POST', body: { fullName, email, password } });
+        sessionStorage.setItem(WELCOME_KEY, 'yes');
+        sessionStore.set(next);
       },
       async logout() {
         const current = sessionStore.get();

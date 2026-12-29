@@ -11,5 +11,5 @@ export function RequireAuth() {
 
 export function RequireRole({ roles }: { roles: Role[] }) {
   const { hasRole } = useAuth();
-  return hasRole(...roles) ? <Outlet /> : <Navigate to="/" replace />;
+  return hasRole(...roles) ? <Outlet /> : <Navigate to="/dashboard" replace />;
 }

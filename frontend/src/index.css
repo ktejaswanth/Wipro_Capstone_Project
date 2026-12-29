@@ -4,56 +4,67 @@
 
 :root {
   color-scheme: light;
-  --bg: #f5f6fa;
-  --surface: #ffffff;
-  --surface-2: #f0f1f6;
-  --line: #e3e5ec;
-  --ink: #141622;
-  --muted: #5f6478;
-  --brand: #4f46e5;
-  --brand-strong: #4338ca;
-  --brand-soft: #eeedfd;
-  --good: #087a1c;
-  --good-soft: #e3f5e6;
-  --warn: #8a5a00;
-  --warn-soft: #fdf1d3;
-  --bad: #c22f30;
-  --bad-soft: #fdeaea;
-  --info: #1757ac;
-  --info-soft: #e4f0fd;
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --grid: #e7e8ee;
-  --shadow: 0 1px 2px rgb(20 22 34 / 0.04), 0 8px 24px -12px rgb(20 22 34 / 0.10);
+  --bg: #f6f4ee;
+  --surface: #fffdf9;
+  --surface-2: #efece3;
+  --line: #e3ded0;
+  --ink: #1b231e;
+  --muted: #5a675f;
+  --brand: #1f6b4a;
+  --brand-strong: #175439;
+  --brand-soft: #e1efe5;
+  --on-brand: #ffffff;
+  --accent: #e9a23b;
+  --accent-strong: #d88f26;
+  --accent-soft: #fbefd8;
+  --side: #14231b;
+  --good: #1a7a2e;
+  --good-soft: #e2f3e2;
+  --warn: #855800;
+  --warn-soft: #fbefcf;
+  --bad: #b93a2c;
+  --bad-soft: #fbe9e4;
+  --info: #1d5f8f;
+  --info-soft: #e3eff7;
+  --series-1: #1f7a54;
+  --series-2: #d9772b;
+  --grid: #e9e5da;
+  --shadow: 0 1px 2px rgb(38 46 33 / 0.05), 0 10px 26px -14px rgb(38 46 33 / 0.14);
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #0b0d13;
-  --surface: #15181f;
-  --surface-2: #1d212b;
-  --line: #282d3a;
-  --ink: #eceef5;
-  --muted: #9aa0b4;
-  --brand: #7b73ff;
-  --brand-strong: #948dff;
-  --brand-soft: #23214a;
-  --good: #53c556;
+  --bg: #0e1411;
+  --surface: #151d19;
+  --surface-2: #1d2722;
+  --line: #2a372f;
+  --ink: #e9f0ea;
+  --muted: #99aa9f;
+  --brand: #55c08e;
+  --brand-strong: #72d0a3;
+  --brand-soft: #17362a;
+  --on-brand: #07150e;
+  --accent: #eead4e;
+  --accent-strong: #f5bd68;
+  --accent-soft: #35290f;
+  --side: #0b100e;
+  --good: #5cc863;
   --good-soft: #132e1a;
-  --warn: #fbb315;
+  --warn: #f3b32a;
   --warn-soft: #33280d;
-  --bad: #f07374;
-  --bad-soft: #381a1c;
-  --info: #6aabf1;
-  --info-soft: #13273f;
-  --series-1: #338ced;
-  --series-2: #e76624;
-  --grid: #272c37;
+  --bad: #f2826f;
+  --bad-soft: #3a1c17;
+  --info: #6fb4e6;
+  --info-soft: #122a3c;
+  --series-1: #2f9e74;
+  --series-2: #d0741f;
+  --grid: #25312a;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -14px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, 'Segoe UI', sans-serif;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -63,6 +74,11 @@
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-side: var(--side);
   --color-good: var(--good);
   --color-good-soft: var(--good-soft);
   --color-warn: var(--warn);
@@ -87,6 +103,10 @@
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
@@ -102,6 +122,33 @@ body {
 button:not(:disabled) {
   cursor: pointer;
 }
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Soft contour lines, like a map, behind marketing and sign-in surfaces. */
+.bg-contour {
+  background-image:
+    radial-gradient(ellipse 60% 45% at 85% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 0% 20%, color-mix(in srgb, var(--brand) 13%, transparent), transparent 70%);
+}
+
+/* The logo assembles itself: two walls slide in, the lid drops, the tick is drawn. */
+.logo-animate .logo-left { animation: logo-left 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.logo-animate .logo-right { animation: logo-right 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both; }
+.logo-animate .logo-lid { animation: logo-lid 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.35s both; }
+.logo-animate .logo-tick {
+  stroke-dasharray: 16;
+  animation: logo-tick 0.45s ease-out 0.85s both;
+}
+
+@keyframes logo-left { from { opacity: 0; transform: translate(-12px, 6px); } }
+@keyframes logo-right { from { opacity: 0; transform: translate(12px, 6px); } }
+@keyframes logo-lid { from { opacity: 0; transform: translateY(-16px); } }
+@keyframes logo-tick { from { stroke-dashoffset: 16; opacity: 0; } }
+@keyframes grow { from { transform: scaleX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
   * {

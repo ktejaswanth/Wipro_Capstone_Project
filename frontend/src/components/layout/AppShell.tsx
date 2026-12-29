@@ -1,10 +1,11 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { LogOut, Menu, Moon, Search, Sun } from 'lucide-react';
-import { useAuth } from '../../auth/AuthContext';
+import { useAuth, WELCOME_KEY } from '../../auth/AuthContext';
 import { useLiveNotifications } from '../../hooks/useLiveNotifications';
 import { initials, titleCase } from '../../lib/format';
 import { useTheme } from '../../theme/ThemeContext';
+import { LaunchSplash } from '../brand/LaunchSplash';
 import { IconButton } from '../ui/Button';
 import { Skeleton } from '../ui/DataState';
 import { CommandPalette } from './CommandPalette';
@@ -17,6 +18,9 @@ export function AppShell() {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [welcoming, setWelcoming] = useState(() => sessionStorage.getItem(WELCOME_KEY) === 'yes');
+  const endWelcome = useCallback(() => setWelcoming(false), []);
+  useEffect(() => sessionStorage.removeItem(WELCOME_KEY), []);
   useLiveNotifications();
 
   useEffect(() => {
@@ -67,7 +71,7 @@ export function AppShell() {
             icon={theme === 'dark' ? Sun : Moon} onClick={toggle} />
           <NotificationBell />
           <Link to="/profile" className="ml-2 flex items-center gap-2.5 rounded-xl py-1 pl-1 pr-2 hover:bg-surface-2">
-            <span className="flex size-9 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
+            <span className="flex size-9 items-center justify-center rounded-full bg-brand text-xs font-bold text-on-brand">
               {initials(user.fullName)}
             </span>
             <span className="hidden leading-tight md:block">
@@ -84,6 +88,7 @@ export function AppShell() {
           <Outlet />
         </Suspense>
       </main>
+      {welcoming && <LaunchSplash name={user.fullName.split(' ')[0]} onDone={endWelcome} />}
       {searching && <CommandPalette onClose={() => setSearching(false)} />}
     </div>
   );

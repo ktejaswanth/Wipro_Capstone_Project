@@ -1,8 +1,13 @@
-export function Logo({ className = '' }: { className?: string }) {
+import { cn } from '../../lib/cn';
+import { LogoMark } from '../brand/LogoMark';
+
+export function Logo({ className, animated }: { className?: string; animated?: boolean }) {
   return (
-    <span className={`flex items-center gap-2.5 ${className}`}>
-      <img src="/favicon.svg" alt="" className="size-9" />
-      <span className="text-lg font-extrabold tracking-tight">StockPilot</span>
+    <span className={cn('flex items-center gap-2.5', className)}>
+      <LogoMark animated={animated} />
+      <span className="text-lg font-extrabold tracking-tight">
+        Stock<span className="text-[#f2a93b]">Pilot</span>
+      </span>
     </span>
   );
 }

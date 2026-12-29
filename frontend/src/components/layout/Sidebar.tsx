@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../auth/AuthContext';
 import { api } from '../../lib/api';
@@ -16,9 +16,9 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   });
 
   return (
-    <div className="flex h-full flex-col bg-[#10121c] text-white">
-      <Logo className="px-5 py-5" />
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-6" aria-label="Main">
+    <div className="flex h-full flex-col bg-side text-white">
+      <Link to="/" aria-label="StockPilot home" onClick={onNavigate}><Logo className="px-5 py-5" /></Link>
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-6 [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin]" aria-label="Main">
         {navigation
           .map((group) => ({ ...group, items: group.items.filter((item) => !item.roles || hasRole(...item.roles)) }))
           .filter((group) => group.items.length > 0)
@@ -29,11 +29,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 <NavLink
                   key={to}
                   to={to}
-                  end={to === '/'}
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     cn('mb-0.5 flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition',
-                      isActive ? 'bg-[#4f46e5] text-white' : 'text-white/65 hover:bg-white/7 hover:text-white')
+                      isActive ? 'bg-[#2a7d58] text-white' : 'text-white/65 hover:bg-white/7 hover:text-white')
                   }
                 >
                   <Icon className="size-4" />

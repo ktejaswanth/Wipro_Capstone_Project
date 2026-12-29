@@ -1,10 +1,14 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDownToLine, ArrowUpFromLine, BellRing, Boxes, IndianRupee } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, BellRing, BookOpen, Boxes, IndianRupee, ScanBarcode, ShoppingCart } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { BarList } from '../components/charts/BarList';
 import { Meter } from '../components/charts/Meter';
 import { TrendChart } from '../components/charts/TrendChart';
+import { WelcomeGuide } from '../components/dashboard/WelcomeGuide';
 import { Badge } from '../components/ui/Badge';
+import { Button, buttonClass } from '../components/ui/Button';
 import { Card, CardHeader, PageHeader, StatCard } from '../components/ui/Card';
 import { DataState, EmptyState } from '../components/ui/DataState';
 import { api } from '../lib/api';
@@ -36,6 +40,14 @@ export default function DashboardPage() {
   });
   const warehouses = useWarehouses();
 
+  // The guide stays until this person hides it.
+  const guideKey = `stockpilot.guide.hidden.${user?.id}`;
+  const [guide, setGuide] = useState(() => localStorage.getItem(guideKey) !== 'yes');
+  const showGuide = (show: boolean) => {
+    localStorage.setItem(guideKey, show ? 'no' : 'yes');
+    setGuide(show);
+  };
+
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const stats = summary.data;
@@ -44,7 +56,15 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader title={`${greeting}, ${user?.fullName.split(' ')[0]}`}
-        description="Here is what is happening across your warehouses." />
+        description="Here is what is happening across your warehouses."
+        actions={(
+          <>
+            {!guide && <Button variant="ghost" icon={BookOpen} onClick={() => showGuide(true)}>How it works</Button>}
+            <Link to="/scan" className={buttonClass('secondary')}><ScanBarcode className="size-4" /> Scan stock</Link>
+            <Link to="/purchase-orders/new" className={buttonClass('primary')}><ShoppingCart className="size-4" /> New order</Link>
+          </>
+        )} />
+      {guide && <WelcomeGuide units={stats?.totalUnits} onHide={() => showGuide(false)} />}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Stock value at cost" icon={IndianRupee} value={show(stats?.stockValue, formatCompactMoney)}

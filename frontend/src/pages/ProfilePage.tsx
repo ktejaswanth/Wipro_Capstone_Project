@@ -89,7 +89,7 @@ export default function ProfilePage() {
       <PageHeader title="Your profile" description="Your details, password and appearance." />
 
       <Card className="flex flex-wrap items-center gap-4 p-5">
-        <span className="flex size-16 items-center justify-center rounded-2xl bg-brand text-xl font-extrabold text-white">
+        <span className="flex size-16 items-center justify-center rounded-2xl bg-brand text-xl font-extrabold text-on-brand">
           {initials(user.fullName)}
         </span>
         <div className="min-w-0 flex-1">

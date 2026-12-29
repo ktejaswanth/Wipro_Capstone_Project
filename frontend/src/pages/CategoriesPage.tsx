@@ -60,8 +60,8 @@ export default function CategoriesPage() {
           title={editing === 'new' ? 'Add category' : `Edit ${editing.name}`}
           fields={fields}
           initial={editing === 'new'
-            ? { color: '#4f46e5' }
-            : { name: editing.name, description: editing.description ?? '', color: editing.color ?? '#4f46e5' }}
+            ? { color: '#1f6b4a' }
+            : { name: editing.name, description: editing.description ?? '', color: editing.color ?? '#1f6b4a' }}
           successMessage="Category saved"
           onClose={() => setEditing(null)}
           onSubmit={(body) =>

@@ -42,7 +42,7 @@ export default function PurchaseOrdersPage() {
         {tabs.map((item, index) => (
           <button key={item.label} type="button" role="tab" aria-selected={tab === index} onClick={() => setTab(index)}
             className={cn('whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition',
-              tab === index ? 'bg-brand text-white' : 'text-muted hover:bg-surface-2')}>
+              tab === index ? 'bg-brand text-on-brand' : 'text-muted hover:bg-surface-2')}>
             {item.label}
             <span className="ml-1.5 text-xs opacity-70">{orders.data?.filter((o) => inTab(o, index)).length ?? 0}</span>
           </button>
