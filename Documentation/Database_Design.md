@@ -357,4 +357,4 @@ A message for a role (`audience`) or one person (`recipient_id`).
 - **Times** are stored as `datetime(6)` in UTC.
 - **Names copied into orders** (supplier, warehouse, product) keep an old order readable even if the original is renamed.
 - **Stock totals are not typed in by hand:** `stock_items` changes only together with a row in `stock_movements`, in the same transaction.
-- **A new installation** has no rows except the three demo accounts and the profiles and notifications created from them.
+- **A new installation** has no rows except the three demo accounts and the profiles created from them.
