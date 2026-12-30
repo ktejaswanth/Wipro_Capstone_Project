@@ -7,12 +7,21 @@ warehouse operations, built with **React** and **Spring Boot microservices**.
 > turns the alert into a pre-filled purchase order, and receiving the goods updates the stock and
 > closes the alert.
 
+## Documentation
+
+| Document | Contents |
+|----------|----------|
+| [Architecture](Documentation/Architecture.md) | Services, events, workflows and security |
+| [Database design](Documentation/Database_Design.md) | ER diagram and every table |
+| [Setup guide](Documentation/Setup_Guide.md) | Install, run, configure and troubleshoot |
+| [Testing report](Documentation/Testing_Report.md) | What was tested and the security review |
+
 ## Features
 
 | Area | What you can do |
 |------|-----------------|
 | Welcome | Landing page with an animated warehouse, animated logo on sign-in, and an in-app guide |
-| Sign in | JWT access tokens with rotating refresh tokens, account lockout, login rate limiting |
+| Sign in | JWT access tokens with rotating refresh tokens, admin approval of new accounts, lockout, rate limiting |
 | Catalogue | Products and categories, barcode and SKU search, CSV import and export |
 | Suppliers | Supplier records with delivery scorecard (orders delivered, on-time rate, value) |
 | Warehouses | Multiple warehouses with zones and capacity meters |
@@ -120,13 +129,7 @@ Stop everything with:
 .\scripts\stop-all.ps1
 ```
 
-### 3. Load demo data (once)
-
-```powershell
-node scripts/seed-demo-data.mjs
-```
-
-### 4. Start the frontend
+### 3. Start the frontend
 
 ```powershell
 cd frontend
@@ -143,32 +146,16 @@ npm run dev
 Open <http://localhost:5173>. You land on the public home page; sign in to reach the dashboard. If you changed the gateway port, set `$env:GATEWAY_URL` to its address
 before `npm run dev`.
 
-### Database scripts
+### First sign in
 
-You do not need these to run the project: the services create their own databases and tables. They
-are there to review the design, or to load the demo data with SQL in place of step 3.
+The database starts empty: the only records are three demo accounts, created on the first start.
+Every figure and list in the application is read from MySQL, so fill it in this order:
 
-| File | Contents |
-|------|----------|
-| [`database/schema.sql`](database/schema.sql) | The eight databases and their tables |
-| [`database/demo-data.sql`](database/demo-data.sql) | Sample accounts, products, stock history and orders |
+1. Add a warehouse (admin).
+2. Add categories, suppliers and products.
+3. Receive stock on the Inventory screen or the Scan desk.
 
-To use them, run these from the project folder before starting the backend, with `mysql` on your
-PATH (or open each file in MySQL Workbench and run it):
-
-```powershell
-mysql -u root -p -e "source database/schema.sql"
-```
-
-```powershell
-mysql -u root -p -e "source database/demo-data.sql"
-```
-
-Load the data into an empty installation only. It stops at the first row that already exists and
-overwrites nothing. Its dates are fixed at the day it was exported, so for a live demonstration
-step 3 is better: it dates the history relative to today, which the reorder planner relies on.
-
-### Demo accounts
+The dashboard guide shows which of these steps are still open.
 
 | Role | Email | Password |
 |------|-------|----------|
@@ -176,8 +163,43 @@ step 3 is better: it dates the history relative to today, which the reorder plan
 | Manager | manager@stockpilot.local | Password@123 |
 | Employee | employee@stockpilot.local | Password@123 |
 
-These are for local development. Set `SEED_DEMO_USERS=false` and your own `JWT_SECRET` before
-deploying anywhere.
+Anyone can register, but a new account cannot sign in until an admin approves it on the Team page.
+
+### Database script
+
+You do not need it to run the project: the services create their own databases and tables.
+[`database/schema.sql`](database/schema.sql) is there to review the design. To run it, use this from
+the project folder, with `mysql` on your PATH (or open the file in MySQL Workbench):
+
+```powershell
+mysql -u root -p -e "source database/schema.sql"
+```
+
+## Security
+
+| Area | Protection |
+|------|------------|
+| Passwords | BCrypt hashes, 8 to 64 characters, account locked for 15 minutes after 5 failures |
+| Sessions | Signed access tokens (60 minutes), single use refresh tokens stored as hashes |
+| Signing secret | Not in the repository. `start-all.ps1` generates one in `.run\jwt-secret` |
+| Access | Checked at the gateway and again in every service, with role rules per action |
+| New accounts | Inactive until an admin approves them |
+| Abuse | Sign in and registration are rate limited; request sizes and quantities are capped |
+| Network | Services, Kafka and the compose MySQL listen on this computer only |
+| Browser | Content security policy on the built app, framing and type sniffing blocked |
+| Exports | CSV cells that a spreadsheet would run as formulas are neutralised |
+
+If you start a service yourself instead of using the script, set `JWT_SECRET` (32 characters or
+more, the same value for the gateway and every service).
+
+Before deploying beyond your own computer: the demo passwords above are public, so set
+`DEMO_PASSWORD` before the first start or change them on the Profile page; use a MySQL user other
+than `root` (`DB_USERNAME`, `DB_PASSWORD`); and put the application behind HTTPS.
+
+Known limits: the access and refresh tokens are kept in the browser's local storage; a deactivated
+user keeps access until their access token expires (at most 60 minutes); and some advisories against
+Spring Framework 6.2 and the Kafka 3.9 libraries are only fixed in the next major versions
+(Spring Boot 4, Kafka 4), which this project has not moved to.
 
 ## Who can do what
 
@@ -233,8 +255,8 @@ backend/
 frontend/
   src/
     auth/  components/  hooks/  lib/  pages/  theme/
-scripts/                   start, stop and demo data
-database/                  SQL for the schema and demo data
-docs/                      build checklist
+scripts/                   start and stop
+database/                  SQL for the schema
+Documentation/             architecture, database design, setup and testing
 docker-compose.yml         Kafka (and optional MySQL)
 ```

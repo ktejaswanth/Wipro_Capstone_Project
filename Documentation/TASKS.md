@@ -8,9 +8,10 @@
 - [x] Purchase order and notification services
 - [x] Frontend design system and authentication
 - [x] Frontend module screens
-- [x] End to end testing and demo data
+- [x] End to end testing
 - [x] Documentation and run scripts
 - [x] New logo, animations and natural theme
 - [x] Public landing page and in-app guide
 - [x] Scan desk
 - [x] Reorder planner with demand forecast
+- [x] Security review and hardening; the application starts with an empty database
