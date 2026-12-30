@@ -15,3 +15,4 @@
 - [x] Scan desk
 - [x] Reorder planner with demand forecast
 - [x] Security review and hardening; the application starts with an empty database
+- [x] Backend moved to Spring Boot 4.2, Spring Cloud 2026.0 and the Kafka 4 client

@@ -1,6 +1,5 @@
 package com.stockpilot.common.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stockpilot.common.exception.ApiError;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,6 +17,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 
@@ -27,7 +27,7 @@ import java.io.IOException;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, ObjectMapper mapper,
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, JsonMapper mapper,
                                             @Value("${app.security.public-paths:}") String[] publicPaths)
             throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
@@ -57,7 +57,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    private static void write(HttpServletResponse response, ObjectMapper mapper, HttpStatus status,
+    private static void write(HttpServletResponse response, JsonMapper mapper, HttpStatus status,
                               String message, String path) throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);

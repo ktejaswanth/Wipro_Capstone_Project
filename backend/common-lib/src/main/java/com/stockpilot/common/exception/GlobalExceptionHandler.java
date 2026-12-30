@@ -37,7 +37,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
     ResponseEntity<ApiError> business(BusinessException ex, HttpServletRequest request) {
-        return build(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), request);
+        return build(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -78,7 +78,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(FeignException.class)
     ResponseEntity<ApiError> downstream(FeignException ex, HttpServletRequest request) {
         if (ex.status() == 404) {
-            return build(HttpStatus.UNPROCESSABLE_ENTITY, "A referenced record does not exist", request);
+            return build(HttpStatus.UNPROCESSABLE_CONTENT, "A referenced record does not exist", request);
         }
         log.error("Call to another service failed: {}", ex.getMessage());
         return build(HttpStatus.SERVICE_UNAVAILABLE, "A required service is unavailable. Try again shortly",

@@ -90,7 +90,7 @@ message three times and then moves it to a `.DLT` topic.
 
 ## Technology
 
-- **Backend:** Java 17, Spring Boot 3.5, Spring Cloud (Gateway, Eureka, OpenFeign, Resilience4j),
+- **Backend:** Java 17, Spring Boot 4.2, Spring Cloud (Gateway, Eureka, OpenFeign, Resilience4j),
   Spring Security, Spring Data JPA, Spring Kafka, springdoc OpenAPI, JUnit 5, Mockito
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Recharts, Vitest
 - **Data:** MySQL 8, Apache Kafka
@@ -197,9 +197,9 @@ Before deploying beyond your own computer: the demo passwords above are public, 
 than `root` (`DB_USERNAME`, `DB_PASSWORD`); and put the application behind HTTPS.
 
 Known limits: the access and refresh tokens are kept in the browser's local storage; a deactivated
-user keeps access until their access token expires (at most 60 minutes); and some advisories against
-Spring Framework 6.2 and the Kafka 3.9 libraries are only fixed in the next major versions
-(Spring Boot 4, Kafka 4), which this project has not moved to.
+user keeps access until their access token expires (at most 60 minutes); and the Kafka 3.9 broker in
+`docker-compose.yml` has published advisories that are fixed only in Kafka 4 (see the
+[testing report](Documentation/Testing_Report.md#dependency-scan)).
 
 ## Who can do what
 

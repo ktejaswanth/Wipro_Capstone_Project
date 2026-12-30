@@ -1,11 +1,12 @@
 # Testing report
 
-Test run of 30 December 2026.
+Test run of 30 December 2026, after the move to Spring Boot 4.
 
 | | |
 |---|---|
 | Operating system | Windows 11 |
-| Java | JDK 21, compiling for Java 17 |
+| Java | JDK 21, compiling for Java 17 (not run on a JDK 17) |
+| Backend | Spring Boot 4.2.1, Spring Cloud 2026.0.1, Kafka client 4.4.0 |
 | Build | Maven 3.9.11, Node.js 22.12 |
 | Database and broker | MySQL 8.0 and Kafka 3.9, both local and started empty |
 
@@ -16,8 +17,9 @@ Test run of 30 December 2026.
 | Backend unit tests (JUnit 5, Mockito) | 31 | all passed |
 | Frontend unit tests (Vitest) | 17 | all passed |
 | Frontend production build and type check | – | passed |
-| End to end through the gateway, from an empty database | 137 checks | 136 passed, 1 wrong expectation (below) |
-| Browser check of the production build | – | sign in, sign up, dashboard, reports, planner and team: no console errors |
+| End to end through the gateway, from an empty database | 124 checks | all passed |
+| Upgrade of a database already in use | 12 checks | all passed |
+| Browser check of the development server | – | sign in, stock out, low stock alert, purchase order to receipt, stock and reports: no console errors |
 
 ## Backend unit tests
 
@@ -45,35 +47,54 @@ Test run of 30 December 2026.
 
 ## End to end checks
 
-Run by a temporary script, not part of the repository, against the running services.
+Run by a temporary script, not part of the repository, against services started with
+`scripts/start-all.ps1`.
 
 | Area | Checked |
 |------|---------|
-| Empty start | Every list and report is empty; only the three demo accounts exist |
-| Registration | No token on sign up, sign in refused until an admin approves |
-| Roles | Employee refused for warehouses, products, adjustments, approvals and reports |
+| Registration | Sign in refused until an admin approves |
+| Roles | Employee refused for accounts, warehouses, adjustments, back dating and ABC analysis |
 | Catalogue | Warehouse, zone, category, supplier, product and CSV import created and read back |
 | Stock | In, out, transfer, adjust; too large, over capacity and over stock refused |
 | Alerts | Low stock alert and notification raised, acknowledged, then closed by a delivery |
 | Purchasing | Submit, approve, send, partial and full receipt, reject; own approval refused |
-| Reports | Totals match the movements just entered |
+| Reports | Summary, valuation, trend, ABC, forecast and idle stock answer |
 | Account | Profile, single use refresh token, password change ends other sessions |
 | Live updates | Notification stream connects |
+| API documentation | All eight services and the Swagger page answer |
 
-The one failed check expected HTTP `423` for a locked account. The account did lock; the
-application answers `401` with the message "Account locked after repeated failures".
+## Upgrade to Spring Boot 4
+
+The same 124 checks were run on the previous version and on this one, and every response was
+compared: status, message and field names. The differences:
+
+| Difference | Effect |
+|------------|--------|
+| Text after the end of a JSON request body is now refused (400); before, it was ignored | A correct client is not affected |
+| The `error` field of a 422 response reads `Unprocessable Content`, not `Unprocessable Entity` | The frontend shows `message`, not this field |
+| `/actuator/health` also lists the `liveness` and `readiness` groups | None |
+| The gateway's own `404` for a hidden endpoint writes its time with a `Z` suffix | None |
+
+A second check covered a computer that is already in use. The previous version created the data,
+then two of its services were stopped and an order was received, leaving messages unread in
+Kafka. The new version started on the same database and broker, applied those messages once each,
+returned the same records, and accepted a refresh token issued before the upgrade. Both versions
+create identical tables, so `database/schema.sql` did not change.
+
+Jackson 3, which Spring Boot 4 uses for JSON, refuses a request that leaves out a whole number
+unless told otherwise. `common.yml` turns that off so requests behave as before.
 
 ## Security checks
 
 | Attack tried | Result |
 |--------------|--------|
 | Token forged with the signing secret that used to be in the repository | Refused (401), at the gateway and at a service |
-| Unsigned token | Refused |
+| Unsigned token | Refused (401), at the gateway and at a service |
 | Anonymous request | Refused |
 | SQL injection text in product search | Treated as plain text, no rows |
 | Flood of registrations | Rate limited (429) |
 | Repeated wrong passwords | Account locked |
-| Network exposure | Services, database and broker listened on the loopback address only |
+| Network exposure | Services and Eureka listened on the loopback address only |
 
 ## Problems found in the security review and fixed
 
@@ -93,20 +114,27 @@ The severity column is our own judgement for this application.
 ## Dependency scan
 
 - **Frontend:** `npm audit` reports 0 known vulnerabilities.
-- **Backend:** 221 libraries compared with the [OSV](https://osv.dev) database. The number of
-  libraries with advisories fell from 31 to 12.
+- **Backend:** every library the build resolves, test libraries included, compared with the
+  [OSV](https://osv.dev) database. Before the move to Spring Boot 4, 12 of 247 had advisories; now
+  1 of 278 does.
 
-Still listed, and why:
+Removed by the upgrade: the advisories against Spring Framework 6.2, Spring Security 6.5,
+Spring Boot 3.5, Spring Cloud 4.3, the Kafka 3.9 client and Reactor Core 3.7.
+
+Still listed:
 
 | Library | Note |
 |---------|------|
-| Spring Framework 6.2, Spring Security 6.5, Spring Boot 3.5, Spring Cloud 4.3 | No free patched release on these lines was found. Several concern features not used here (XSLT views, functional endpoints, a writable `env` endpoint). The Spring Boot one about trailing-slash path matching was not tested; our rules require sign in by default and open only a short list |
-| Kafka clients 3.9 | Fixed in Kafka 4; the advisories concern how oversized protocol messages are read. The broker is local only |
-| jjwt 0.12.6 | Concerns encrypted (JWE) tokens; this application only accepts signed tokens |
-| Reactor Core 3.7 | Fixed in 3.8; concerns timed buffering operators that our code does not use |
+| jjwt 0.12.6 | No fixed release yet (0.13.0 is affected too). Concerns encrypted (JWE) tokens; this application only accepts signed tokens |
 
-These notes are a reading of the advisory texts, not a test of each one. Moving to Spring Boot 4 is
-the next step that would remove most of them.
+**The Kafka broker is not covered by this scan.** The two Kafka advisories also apply to the
+broker, and `docker-compose.yml` still runs Kafka 3.9.1. A broker is fixed from 4.2.2, 4.3.2 or
+4.4.0. The compose file publishes it on the loopback address only.
+
+Four versions are still set by hand in `backend/pom.xml` (lz4-java, snappy-java, Guava and
+HttpClient 4), because the Kafka client and Eureka would otherwise bring releases with advisories.
+
+These notes are a reading of the advisory texts, not a test of each one.
 
 ## Not tested
 
