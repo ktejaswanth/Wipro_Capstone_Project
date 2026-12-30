@@ -143,6 +143,31 @@ npm run dev
 Open <http://localhost:5173>. You land on the public home page; sign in to reach the dashboard. If you changed the gateway port, set `$env:GATEWAY_URL` to its address
 before `npm run dev`.
 
+### Database scripts
+
+You do not need these to run the project: the services create their own databases and tables. They
+are there to review the design, or to load the demo data with SQL in place of step 3.
+
+| File | Contents |
+|------|----------|
+| [`database/schema.sql`](database/schema.sql) | The eight databases and their tables |
+| [`database/demo-data.sql`](database/demo-data.sql) | Sample accounts, products, stock history and orders |
+
+To use them, run these from the project folder before starting the backend, with `mysql` on your
+PATH (or open each file in MySQL Workbench and run it):
+
+```powershell
+mysql -u root -p -e "source database/schema.sql"
+```
+
+```powershell
+mysql -u root -p -e "source database/demo-data.sql"
+```
+
+Load the data into an empty installation only. It stops at the first row that already exists and
+overwrites nothing. Its dates are fixed at the day it was exported, so for a live demonstration
+step 3 is better: it dates the history relative to today, which the reorder planner relies on.
+
 ### Demo accounts
 
 | Role | Email | Password |
@@ -209,6 +234,7 @@ frontend/
   src/
     auth/  components/  hooks/  lib/  pages/  theme/
 scripts/                   start, stop and demo data
+database/                  SQL for the schema and demo data
 docs/                      build checklist
 docker-compose.yml         Kafka (and optional MySQL)
 ```
