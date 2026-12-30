@@ -24,14 +24,15 @@ public final class AuthDtos {
             @NotBlank @Pattern(regexp = PASSWORD_RULE, message = PASSWORD_MESSAGE) String password) {
     }
 
-    public record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {
+    public record LoginRequest(@NotBlank @Email @Size(max = 150) String email,
+                               @NotBlank @Size(max = 128) String password) {
     }
 
-    public record RefreshRequest(@NotBlank String refreshToken) {
+    public record RefreshRequest(@NotBlank @Size(max = 200) String refreshToken) {
     }
 
     public record ChangePasswordRequest(
-            @NotBlank String currentPassword,
+            @NotBlank @Size(max = 128) String currentPassword,
             @NotBlank @Pattern(regexp = PASSWORD_RULE, message = PASSWORD_MESSAGE) String newPassword) {
     }
 
@@ -55,6 +56,10 @@ public final class AuthDtos {
             return new AccountResponse(account.getId(), account.getFullName(), account.getEmail(),
                     account.getRole(), account.isActive(), account.getLastLoginAt(), account.getCreatedAt());
         }
+    }
+
+    /** Sign up gives no tokens: the account has to be approved first. */
+    public record RegistrationResponse(String message) {
     }
 
     public record AuthResponse(String accessToken, String refreshToken, long expiresIn, AccountResponse user) {

@@ -6,6 +6,7 @@ import com.stockpilot.inventory.domain.MovementType;
 import com.stockpilot.inventory.domain.ProductSnapshot;
 import com.stockpilot.inventory.domain.StockItem;
 import com.stockpilot.inventory.domain.StockMovement;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,7 +25,7 @@ public final class InventoryDtos {
     public record MovementRequest(
             @NotNull Long productId,
             @NotNull Long warehouseId,
-            @Min(1) int quantity,
+            @Min(1) @Max(1_000_000) int quantity,
             @Size(max = 250) String reason,
             @Size(max = 30) String binLocation,
             @PastOrPresent Instant occurredAt) {
@@ -34,7 +35,7 @@ public final class InventoryDtos {
             @NotNull Long productId,
             @NotNull Long fromWarehouseId,
             @NotNull Long toWarehouseId,
-            @Min(1) int quantity,
+            @Min(1) @Max(1_000_000) int quantity,
             @Size(max = 250) String reason) {
     }
 
@@ -42,7 +43,7 @@ public final class InventoryDtos {
     public record AdjustmentRequest(
             @NotNull Long productId,
             @NotNull Long warehouseId,
-            @Min(0) int countedQuantity,
+            @Min(0) @Max(1_000_000) int countedQuantity,
             @NotBlank @Size(max = 250) String reason) {
     }
 

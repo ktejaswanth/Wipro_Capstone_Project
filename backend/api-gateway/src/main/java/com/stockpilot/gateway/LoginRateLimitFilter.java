@@ -10,13 +10,16 @@ import reactor.core.publisher.Mono;
 
 import java.net.InetSocketAddress;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Slows down password guessing: a fixed window per client address. */
+/** Slows down password guessing and account spam: a fixed window per client address. */
 @Component
 public class LoginRateLimitFilter implements WebFilter {
 
     private static final long WINDOW_MILLIS = 60_000;
+    private static final int MAX_TRACKED_CLIENTS = 10_000;
+    private static final Set<String> LIMITED_PATHS = Set.of("/api/auth/login", "/api/auth/register");
 
     private record Window(long startedAt, int count) {
     }
@@ -30,19 +33,22 @@ public class LoginRateLimitFilter implements WebFilter {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
-        if (!"/api/auth/login".equals(exchange.getRequest().getURI().getPath())) {
+        if (!LIMITED_PATHS.contains(exchange.getRequest().getURI().getPath())) {
             return chain.filter(exchange);
         }
         InetSocketAddress address = exchange.getRequest().getRemoteAddress();
         String client = address == null ? "unknown" : address.getAddress().getHostAddress();
         if (!tryAcquire(client, System.currentTimeMillis())) {
             return GatewayResponses.error(exchange, HttpStatus.TOO_MANY_REQUESTS,
-                    "Too many sign in attempts. Wait a minute and try again");
+                    "Too many attempts. Wait a minute and try again");
         }
         return chain.filter(exchange);
     }
 
     boolean tryAcquire(String client, long now) {
+        if (windows.size() >= MAX_TRACKED_CLIENTS) {
+            windows.values().removeIf(old -> now - old.startedAt() >= WINDOW_MILLIS);
+        }
         Window window = windows.compute(client, (key, current) ->
                 current == null || now - current.startedAt() >= WINDOW_MILLIS
                         ? new Window(now, 1)

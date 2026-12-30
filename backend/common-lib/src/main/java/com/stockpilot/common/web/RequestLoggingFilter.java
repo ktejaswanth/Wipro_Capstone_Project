@@ -26,7 +26,8 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String requestId = request.getHeader(HEADER);
-        if (requestId == null || requestId.isBlank()) {
+        // The header comes from the caller: anything unusual could forge log lines.
+        if (requestId == null || !requestId.matches("[A-Za-z0-9-]{1,64}")) {
             requestId = UUID.randomUUID().toString().substring(0, 8);
         }
         MDC.put("requestId", requestId);

@@ -24,7 +24,7 @@ const stack = ['React', 'TypeScript', 'Spring Boot', 'Spring Cloud', 'Spring Sec
 
 const questions = [
   ['Who can create an account?',
-    'Anyone on your team can register. New accounts start as employees; an admin raises the role when needed.'],
+    'Anyone on your team can register. An admin approves the account, which starts as an employee.'],
   ['Do I need a special barcode scanner?',
     'No. A USB or Bluetooth scanner that types like a keyboard works with the Scan desk, and you can always type the SKU.'],
   ['What happens when stock runs low?',

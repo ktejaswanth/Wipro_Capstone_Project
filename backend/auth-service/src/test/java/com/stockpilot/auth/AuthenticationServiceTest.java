@@ -62,6 +62,9 @@ class AuthenticationServiceTest {
         assertThat(saved.getValue().getEmail()).isEqualTo("ravi@example.com");
         assertThat(saved.getValue().getRole()).isEqualTo(Role.EMPLOYEE);
         assertThat(encoder.matches("Secret123", saved.getValue().getPasswordHash())).isTrue();
+        // Nobody gets in until an administrator approves the account, and no tokens are handed out.
+        assertThat(saved.getValue().isActive()).isFalse();
+        verify(tokenService, never()).issue(any());
     }
 
     @Test

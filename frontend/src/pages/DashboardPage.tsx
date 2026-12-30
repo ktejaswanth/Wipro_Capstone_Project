@@ -68,7 +68,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Stock value at cost" icon={IndianRupee} value={show(stats?.stockValue, formatCompactMoney)}
-          hint={`${show(stats?.stockedProducts)} products in stock`} />
+          hint={`${show(stats?.stockedProducts)} ${stats?.stockedProducts === 1 ? 'product' : 'products'} in stock`} />
         <StatCard label="Units on hand" icon={Boxes} tone="info" value={show(stats?.totalUnits)}
           hint={`${show(stats?.outOfStock)} ${stats?.outOfStock === 1 ? 'product' : 'products'} out of stock`} />
         <StatCard label="Active low stock alerts" icon={BellRing} tone={stats?.openAlerts ? 'warn' : 'good'}

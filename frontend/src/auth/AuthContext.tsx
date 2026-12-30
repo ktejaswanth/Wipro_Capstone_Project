@@ -6,7 +6,8 @@ import type { Account, Role, Session } from '../lib/types';
 interface AuthValue {
   user: Account | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (fullName: string, email: string, password: string) => Promise<void>;
+  /** Resolves to the message to show: the account cannot be used until approved. */
+  register: (fullName: string, email: string, password: string) => Promise<string>;
   logout: () => Promise<void>;
   hasRole: (...roles: Role[]) => boolean;
 }
@@ -46,9 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         sessionStore.set(next);
       },
       async register(fullName, email, password) {
-        const next = await api<Session>('/api/auth/register', { method: 'POST', body: { fullName, email, password } });
-        sessionStorage.setItem(WELCOME_KEY, 'yes');
-        sessionStore.set(next);
+        const result = await api<{ message: string }>('/api/auth/register',
+          { method: 'POST', body: { fullName, email, password } });
+        return result.message;
       },
       async logout() {
         const current = sessionStore.get();

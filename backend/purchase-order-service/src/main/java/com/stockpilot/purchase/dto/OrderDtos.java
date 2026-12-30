@@ -6,6 +6,8 @@ import com.stockpilot.purchase.domain.OrderStatus;
 import com.stockpilot.purchase.domain.PurchaseOrder;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
@@ -23,8 +25,8 @@ public final class OrderDtos {
     }
 
     /** A missing unit price falls back to the product's cost price. */
-    public record LineRequest(@NotNull Long productId, @Min(1) int quantity,
-                              @DecimalMin("0.00") BigDecimal unitPrice) {
+    public record LineRequest(@NotNull Long productId, @Min(1) @Max(1_000_000) int quantity,
+                              @DecimalMin("0.00") @Digits(integer = 10, fraction = 2) BigDecimal unitPrice) {
     }
 
     public record OrderRequest(
@@ -41,7 +43,7 @@ public final class OrderDtos {
     public record ReceiptLine(@NotNull Long lineId, @Min(1) int quantity) {
     }
 
-    public record ReceiptRequest(@NotEmpty List<@Valid ReceiptLine> lines, @Size(max = 500) String comment) {
+    public record ReceiptRequest(@NotEmpty @Size(max = 100) List<@Valid ReceiptLine> lines, @Size(max = 500) String comment) {
     }
 
     public record LineResponse(Long id, Long productId, String sku, String productName, int quantity,

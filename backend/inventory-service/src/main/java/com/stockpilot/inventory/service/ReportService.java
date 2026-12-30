@@ -138,7 +138,7 @@ public class ReportService {
     /** Stock on hand that has not gone out in the given number of days. */
     public List<DeadStockRow> deadStock(int days) {
         Map<Long, ProductSnapshot> catalog = catalog();
-        var moved = movements.findByCreatedAtAfter(daysAgo(Math.max(days, 1))).stream()
+        var moved = movements.findByCreatedAtAfter(daysAgo(Math.min(Math.max(days, 1), 365))).stream()
                 .filter(m -> m.getType() == MovementType.OUTWARD)
                 .map(StockMovement::getProductId)
                 .collect(Collectors.toSet());

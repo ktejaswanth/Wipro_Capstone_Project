@@ -26,6 +26,7 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [requested, setRequested] = useState('');
 
   if (user) return <Navigate to="/dashboard" replace />;
 
@@ -38,7 +39,7 @@ export default function RegisterPage() {
     setBusy(true);
     setError('');
     try {
-      await register(values.fullName.trim(), values.email.trim(), values.password);
+      setRequested(await register(values.fullName.trim(), values.email.trim(), values.password));
     } catch (problem) {
       setError((problem as Error).message);
       if (problem instanceof ApiError) setErrors(problem.fieldErrors);
@@ -47,8 +48,16 @@ export default function RegisterPage() {
     }
   };
 
+  if (requested) {
+    return (
+      <AuthLayout title="Waiting for approval" subtitle={`${requested}.`}>
+        <Link to="/login" className="font-bold text-brand hover:underline">Back to sign in</Link>
+      </AuthLayout>
+    );
+  }
+
   return (
-    <AuthLayout title="Create your account" subtitle="You will join as an employee. An admin can change your role.">
+    <AuthLayout title="Create your account" subtitle="An administrator approves new accounts. You join as an employee.">
       <form onSubmit={submit} noValidate className="grid gap-4">
         {error && <p className="rounded-xl bg-bad-soft px-3 py-2 text-sm text-bad" role="alert">{error}</p>}
         {fields.map((field) => (

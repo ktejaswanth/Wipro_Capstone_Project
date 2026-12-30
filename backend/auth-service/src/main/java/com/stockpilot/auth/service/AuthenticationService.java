@@ -5,6 +5,7 @@ import com.stockpilot.auth.dto.AuthDtos.AuthResponse;
 import com.stockpilot.auth.dto.AuthDtos.ChangePasswordRequest;
 import com.stockpilot.auth.dto.AuthDtos.LoginRequest;
 import com.stockpilot.auth.dto.AuthDtos.RegisterRequest;
+import com.stockpilot.auth.dto.AuthDtos.RegistrationResponse;
 import com.stockpilot.auth.repository.UserAccountRepository;
 import com.stockpilot.common.exception.BusinessException;
 import com.stockpilot.common.exception.ConflictException;
@@ -32,17 +33,21 @@ public class AuthenticationService {
     private final TokenService tokenService;
     private final AccountEvents events;
 
-    /** Self registration always creates an employee. An admin can promote later. */
+    /**
+     * Self registration creates an inactive employee: an admin has to approve it, otherwise
+     * anyone who can reach the sign up page could move stock.
+     */
     @Transactional
-    public AuthResponse register(RegisterRequest request) {
+    public RegistrationResponse register(RegisterRequest request) {
         String email = request.email().trim().toLowerCase();
         if (accounts.existsByEmailIgnoreCase(email)) {
             throw new ConflictException("An account with this email already exists");
         }
-        UserAccount account = accounts.save(new UserAccount(request.fullName().trim(), email,
-                passwordEncoder.encode(request.password()), Role.EMPLOYEE));
-        events.publish(account, true);
-        return tokenService.issue(account);
+        UserAccount account = new UserAccount(request.fullName().trim(), email,
+                passwordEncoder.encode(request.password()), Role.EMPLOYEE);
+        account.setActive(false);
+        events.publish(accounts.save(account), true);
+        return new RegistrationResponse("Account created. An administrator has to approve it before you can sign in");
     }
 
     // The failed attempt counter must be saved even though an exception follows.
@@ -63,7 +68,7 @@ public class AuthenticationService {
             throw new BadCredentialsException("Incorrect email or password");
         }
         if (!account.isActive()) {
-            throw new BadCredentialsException("This account has been deactivated");
+            throw new BadCredentialsException("This account is waiting for approval or has been deactivated. Ask an administrator");
         }
         account.setFailedAttempts(0);
         account.setLockedUntil(null);

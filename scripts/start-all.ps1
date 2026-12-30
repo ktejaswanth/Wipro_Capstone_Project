@@ -66,6 +66,19 @@ if (-not $SkipBuild) {
     } finally { Pop-Location }
 }
 
+# Sign in tokens are signed with a secret that exists only on this machine.
+$secretFile = Join-Path $runDir "jwt-secret"
+if (-not $env:JWT_SECRET) {
+    if (-not (Test-Path $secretFile)) {
+        $bytes = New-Object byte[] 48
+        $generator = [Security.Cryptography.RandomNumberGenerator]::Create()
+        $generator.GetBytes($bytes)
+        $generator.Dispose()
+        [Convert]::ToBase64String($bytes) | Set-Content $secretFile -Encoding ascii
+    }
+    $env:JWT_SECRET = (Get-Content $secretFile -Raw).Trim()
+}
+
 $env:DB_USERNAME = $DbUser
 $env:DB_PASSWORD = $DbPassword
 $env:DB_HOST = $DbHost

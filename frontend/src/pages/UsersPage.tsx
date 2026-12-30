@@ -67,6 +67,9 @@ export default function UsersPage() {
     lastLoginAt: 'lastLoginAt' in entry ? entry.lastLoginAt : null,
   }));
 
+  // Only the admin list knows the last sign in; an account never used and not active is a new request.
+  const awaitingApproval = (person: Person) => isAdmin && !person.active && !person.lastLoginAt;
+
   const matches = (person: Person) =>
     `${person.fullName} ${person.email} ${person.department ?? ''} ${person.jobTitle ?? ''}`
       .toLowerCase().includes(search.trim().toLowerCase());
@@ -115,7 +118,10 @@ export default function UsersPage() {
     },
     {
       header: 'Status',
-      cell: (person) => <Badge tone={person.active ? 'good' : 'bad'}>{person.active ? 'Active' : 'Disabled'}</Badge>,
+      cell: (person) => {
+        if (person.active) return <Badge tone="good">Active</Badge>;
+        return awaitingApproval(person) ? <Badge tone="warn">Awaiting approval</Badge> : <Badge tone="bad">Disabled</Badge>;
+      },
     },
   ];
   if (isAdmin) {
@@ -132,7 +138,7 @@ export default function UsersPage() {
           person.email !== user?.email && (
             <Button variant="ghost" size="sm" icon={person.active ? UserX : UserCheck}
               onClick={() => setChangingStatus(person)}>
-              {person.active ? 'Disable' : 'Enable'}
+              {person.active ? 'Disable' : awaitingApproval(person) ? 'Approve' : 'Enable'}
             </Button>
           ),
       },

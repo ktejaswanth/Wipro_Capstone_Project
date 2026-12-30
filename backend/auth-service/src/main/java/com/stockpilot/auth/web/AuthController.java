@@ -6,6 +6,7 @@ import com.stockpilot.auth.dto.AuthDtos.ChangePasswordRequest;
 import com.stockpilot.auth.dto.AuthDtos.LoginRequest;
 import com.stockpilot.auth.dto.AuthDtos.RefreshRequest;
 import com.stockpilot.auth.dto.AuthDtos.RegisterRequest;
+import com.stockpilot.auth.dto.AuthDtos.RegistrationResponse;
 import com.stockpilot.auth.service.AccountService;
 import com.stockpilot.auth.service.AuthenticationService;
 import com.stockpilot.auth.service.TokenService;
@@ -32,7 +33,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
+    public RegistrationResponse register(@Valid @RequestBody RegisterRequest request) {
         return authentication.register(request);
     }
 

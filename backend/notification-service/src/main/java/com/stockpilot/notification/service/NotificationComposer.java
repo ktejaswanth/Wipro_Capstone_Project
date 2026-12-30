@@ -73,11 +73,14 @@ public class NotificationComposer {
         if (!e.newAccount()) {
             return Optional.empty();
         }
+        String person = e.fullName() + " (" + e.email() + ")";
         return Optional.of(Notification.builder()
                 .eventId(e.eventId())
-                .severity(Severity.INFO)
-                .title("New team member")
-                .message(e.fullName() + " (" + e.email() + ") joined as " + e.role().name().toLowerCase() + ".")
+                .severity(e.active() ? Severity.INFO : Severity.WARNING)
+                .title(e.active() ? "New team member" : "Account waiting for approval")
+                .message(e.active()
+                        ? person + " joined as " + e.role().name().toLowerCase() + "."
+                        : person + " asked to join. Approve the account on the Team page.")
                 .link("/users")
                 .audience("ADMIN")
                 .build());

@@ -5,6 +5,7 @@ import com.stockpilot.product.domain.Product;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -45,8 +46,8 @@ public final class CatalogDtos {
             @Size(max = 40) String barcode,
             @NotNull @DecimalMin("0.00") @Digits(integer = 10, fraction = 2) BigDecimal costPrice,
             @NotNull @DecimalMin("0.00") @Digits(integer = 10, fraction = 2) BigDecimal sellingPrice,
-            @Min(0) int reorderLevel,
-            @Min(1) int reorderQuantity,
+            @Min(0) @Max(1_000_000) int reorderLevel,
+            @Min(1) @Max(1_000_000) int reorderQuantity,
             Long supplierId,
             Boolean active) {
     }
